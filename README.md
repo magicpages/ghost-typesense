@@ -122,6 +122,8 @@ ghost-typesense init --config ghost-typesense.config.json
 ghost-typesense sync --config ghost-typesense.config.json
 ```
 
+If any imports remain unconfirmed, `sync` exits with status 1. Check the errors, fix the cause and rerun only `sync`. It upserts by post ID. Running `init` again would delete and recreate the collection.
+
 ### 4. Set Up Real-Time Updates (Optional)
 
 To keep your search index in sync with your content:

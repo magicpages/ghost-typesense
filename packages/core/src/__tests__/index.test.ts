@@ -184,6 +184,32 @@ describe('GhostTypesenseManager', () => {
     it('should index all posts successfully', async () => {
       await expect(manager.indexAllPosts()).resolves.not.toThrow();
     });
+
+    it('rejects an unsuccessful import result', async () => {
+      mockDocuments.import.mockResolvedValueOnce([{ success: false }]);
+      await expect(manager.indexAllPosts()).rejects.toThrow('Indexing incomplete: 1 of 1 unconfirmed');
+    });
+
+    it.each([true, false])('uses the final import outcome (recovered: %s)', async (recovered) => {
+      vi.useFakeTimers();
+      try {
+        // Exhaust the three regular attempts to reach the smaller batch retry.
+        const error = new Error('Import rejected');
+        for (let attempt = 0; attempt < 3; attempt++) {
+          mockDocuments.import.mockRejectedValueOnce(error);
+        }
+        if (!recovered) mockDocuments.import.mockRejectedValueOnce(error);
+
+        const sync = manager.indexAllPosts();
+        const outcome = recovered
+          ? expect(sync).resolves.toBeUndefined()
+          : expect(sync).rejects.toThrow('Indexing incomplete: 1 of 1 unconfirmed');
+        await Promise.all([outcome, vi.runAllTimersAsync()]);
+        expect(mockDocuments.import).toHaveBeenCalledTimes(4);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   describe('indexPost', () => {
