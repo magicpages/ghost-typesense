@@ -102,7 +102,7 @@ Creates a new instance with the provided configuration.
   Creates or recreates the Typesense collection with the schema defined in the configuration.
 
 - **`async indexAllPosts(): Promise<void>`**  
-  Fetches all posts from Ghost and indexes them in Typesense. Handles pagination automatically.
+  Fetches all posts from Ghost and indexes them in Typesense. Handles pagination automatically. Rejects if any imports remain unconfirmed after retries. Posts already indexed can remain in the collection.
 
 - **`async indexPost(postId: string): Promise<void>`**  
   Fetches a specific post from Ghost and indexes it in Typesense.

@@ -453,7 +453,7 @@ export class GhostTypesenseManager {
     }
     
     if (totalFailed > 0) {
-      console.log(`⚠️  ${totalFailed} documents failed to index. Consider running sync again or checking server capacity.`);
+      throw new Error(`Indexing incomplete: ${totalFailed} of ${documents.length} unconfirmed`);
     }
   }
   
